@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Harry Potter</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a1a;
+    font-family: 'Lora', Georgia, serif;
+    color: #d4b87a;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, #1a1040 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, #0f1a3a 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, #1a1025 0%, transparent 50%),
+      #0a0a1a;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle linear infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.5); }
+  }
+
+  /* Floating particles */
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #f0c75e;
+    border-radius: 50%;
+    opacity: 0;
+    animation: drift linear infinite;
+  }
+
+  @keyframes drift {
+    0%   { opacity: 0; transform: translateY(100vh) scale(0); }
+    10%  { opacity: 0.5; }
+    90%  { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+  }
+
+  /* Layout */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .header h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.6rem;
+    color: #f0c75e;
+    text-shadow: 0 0 30px rgba(240,199,94,.35), 0 2px 6px #000;
+    letter-spacing: 2px;
+  }
+
+  .header .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: #8a7a50;
+    margin-top: 8px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+  }
+
+  .header .bolt {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 14px #f0c75e);
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* Card */
+  .card {
+    background: linear-gradient(145deg, #13132a, #1a1a38);
+    border: 1px solid #2a2a52;
+    border-radius: 18px;
+    padding: 36px 30px;
+    box-shadow: 0 10px 40px #000a, 0 0 60px rgba(240,199,94,.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #f0c75e, transparent);
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: -1px; right: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #f0c75e44, transparent);
+  }
+
+  /* Progress */
+  .progress-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 26px;
+  }
+
+  .pip {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: #2a2a50;
+    transition: background 0.4s;
+  }
+
+  .pip.done { background: #f0c75e; }
+  .pip.current { background: #d4a24a; animation: pipGlow 1.2s infinite alternate; }
+
+  @keyframes pipGlow {
+    from { box-shadow: 0 0 4px #f0c75e33; }
+    to   { box-shadow: 0 0 12px #f0c75e88; }
+  }
+
+  /* Question */
+  .q-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: #6a5a3a;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 1.2rem;
+    line-height: 1.65;
+    color: #e8d5b0;
+    margin-bottom: 26px;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 11px; }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 15px 18px;
+    background: #16162e;
+    border: 1px solid #28284e;
+    border-radius: 12px;
+    color: #b8a88a;
+    font-family: 'Lora', serif;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  .opt:hover:not(.disabled) {
+    background: #1e1e40;
+    border-color: #f0c75e55;
+    color: #f0c75e;
+    transform: translateX(4px);
+  }
+
+  .opt .letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #24244a;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: #8a7a5a;
+    flex-shrink: 0;
+    transition: all 0.25s;
+  }
+
+  .opt:hover:not(.disabled) .letter { background: #34346a; color: #f0c75e; }
+
+  .opt.correct {
+    background: #122a12;
+    border-color: #4caf50;
+    color: #6fdf6f;
+    animation: popIn 0.4s;
+  }
+  .opt.correct .letter { background: #4caf50; color: #fff; }
+
+  .opt.wrong {
+    background: #2a1212;
+    border-color: #e74c3c;
+    color: #e74c3c;
+    animation: shake 0.4s;
+  }
+  .opt.wrong .letter { background: #e74c3c; color: #fff; }
+
+  .opt.disabled { pointer-events: none; }
+
+  @keyframes popIn { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  @keyframes shake  { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+
+  /* Next button */
+  .next-btn {
+    display: none;
+    margin-top: 22px;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #f0c75e, #d4a24a);
+    border: none;
+    border-radius: 12px;
+    color: #1a1a36;
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px #f0c75e33;
+  }
+
+  .next-btn.show { display: block; }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Start */
+  .start { text-align: center; }
+
+  .start p {
+    font-size: 1.05rem;
+    color: #a89060;
+    line-height: 1.75;
+    margin-bottom: 8px;
+  }
+
+  .start .topics {
+    font-size: 0.85rem;
+    color: #6a5a3a;
+    margin-bottom: 24px;
+    letter-spacing: 2px;
+  }
+
+  .start-btn, .restart-btn {
+    padding: 16px 50px;
+    background: linear-gradient(135deg, #f0c75e, #d4a24a);
+    border: none;
+    border-radius: 12px;
+    color: #1a1a36;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .start-btn:hover, .restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px #f0c75e33;
+  }
+
+  /* Result */
+  .result { text-align: center; }
+
+  .score-ring {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    border: 3px solid #f0c75e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, #24244a, #16162e);
+    box-shadow: 0 0 40px #f0c75e18;
+    position: relative;
+  }
+
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid #f0c75e22;
+  }
+
+  .score-ring .num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.6rem;
+    color: #f0c75e;
+  }
+
+  .score-ring .of {
+    font-size: 0.8rem;
+    color: #8a7a5a;
+  }
+
+  .result h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    color: #f0c75e;
+    margin-bottom: 12px;
+  }
+
+  .result p {
+    font-size: 1rem;
+    color: #a89060;
+    line-height: 1.65;
+    margin-bottom: 6px;
+  }
+
+  .house-badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 18px 0 26px;
+    padding: 14px 28px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+  }
+
+  .gryffindor { color: #e86b3a; background: rgba(116,0,1,.15); border: 1px solid #e86b3a33; }
+  .slytherin   { color: #34c972; background: rgba(26,126,59,.12); border: 1px solid #34c97233; }
+  .ravenclaw   { color: #529fe0; background: rgba(34,47,91,.2); border: 1px solid #529fe033; }
+  .hufflepuff  { color: #e8c83a; background: rgba(212,160,23,.12); border: 1px solid #e8c83a33; }
+
+  /* House reveal animation */
+  .house-reveal {
+    animation: revealHouse 0.8s ease-out;
+  }
+
+  @keyframes revealHouse {
+    0% { opacity: 0; transform: scale(0.7) rotateX(40deg); }
+    60% { transform: scale(1.08) rotateX(-5deg); }
+    100% { opacity: 1; transform: scale(1) rotateX(0); }
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px;
+    height: 8px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.8rem; }
+    .card { padding: 24px 18px; }
+    .q-text { font-size: 1.05rem; }
+    .opt { padding: 12px 14px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="stars" id="stars"></div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <div class="header">
+    <span class="bolt">&#9889;</span>
+    <h1>Hogwarts Quiz</h1>
+    <div class="subtitle">O Mundo Bruxo</div>
+  </div>
+
+  <div class="card">
+    <!-- Start Screen -->
+    <div id="startScreen" class="screen active start">
+      <p>10 perguntas sobre o Mundo Bruxo. Teste seus conhecimentos e descubra a qual Casa de Hogwarts voc&ecirc; pertence!</p>
+      <div class="topics">Casas &middot; Feiti&ccedil;os &middot; Personagens &middot; Horcruxes &middot; Po&ccedil;\xf5es</div>
+      <button class="start-btn" onclick="startQuiz()">Iniciar Quiz</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen">
+      <div class="progress-bar" id="progressBar"></div>
+      <div class="q-number" id="qLabel"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="opts"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()"></button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="screen result">
+      <div class="score-ring">
+        <span class="num" id="scoreNum">0</span>
+        <span class="of" id="scoreOf"></span>
+      </div>
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <div class="house-badge house-reveal" id="resHouse"></div>
+      <br>
+      <button class="restart-btn" onclick="restartQuiz()">Refazer Quiz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Qual o nome da coruja de Harry?",
+    opts: ["Hedwig", "Errol", "Pigwidgeon", "Scabbers"],
+    correct: 0,
+    house: [0, 3, 2, 1]
+  },
+  {
+    q: "Qual feiti&ccedil;o &eacute; usado para desarmar um oponente?",
+    opts: ["Avada Kedavra", "Expelliarmus", "Lumos", "Imperio"],
+    correct: 1,
+    house: [1, 0, 3, 1]
+  },
+  {
+    q: "Quem &eacute; o dono da Penseira?",
+    opts: ["Minerva McGonagall", "Alastor Moody", "Alvo Dumbledore", "Severo Snape"],
+    correct: 2,
+    house: [3, 1, 2, 0]
+  },
+  {
+    q: "Quantas Horcruxes Voldemort criou (sem contar Harry)?",
+    opts: ["5", "6", "7", "8"],
+    correct: 1,
+    house: [0, 2, 1, 3]
+  },
+  {
+    q: "Qual &eacute; o Patrono de Hermione?",
+    opts: ["Lobo", "Lontra", "Cervo", "Gata"],
+    correct: 1,
+    house: [1, 2, 0, 3]
+  },
+  {
+    q: "Quem &eacute; o padrinho de Harry Potter?",
+    opts: ["Remo Lupin", "Sirius Black", "Alvo Dumbledore", "Arthur Weasley"],
+    correct: 1,
+    house: [3, 0, 2, 3]
+  },
+  {
+    q: "Qual criatura guarda a entrada da Sala Comunal da Corvinal?",
+    opts: ["Um drag\xe3o de pedra", "Uma batida r\xedtmica", "Um enigma l\xf3gico", "Uma palavra-passe"],
+    correct: 2,
+    house: [0, 3, 2, 1]
+  },
+  {
+    q: "Qual a posi\xe7\xe3o de Harry no time de Quadribol?",
+    opts: ["Batedor", "Goleiro", "Artilheiro", "Apanhador"],
+    correct: 3,
+    house: [1, 3, 0, 0]
+  },
+  {
+    q: "Com quantos meses de gesta\xe7\xe3o uma Mandr\xe1gora est\xe1 madura?",
+    opts: ["3 meses", "6 meses", "9 meses", "12 meses"],
+    correct: 1,
+    house: [1, 3, 0, 2]
+  },
+  {
+    q: "Quem matou Alvo Dumbledore?",
+    opts: ["Draco Malfoy", "Bellatrix Lestrange", "Severo Snape", "Lord Voldemort"],
+    correct: 2,
+    house: [1, 0, 2, 3]
+  }
+];
+
+const houseNames = ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"];
+const houseEmoji = ["\ud83e\udd81", "\ud83d\udc0d", "\ud83e\udd85", "\ud83e\udda1"];
+const houseClass = ["gryffindor", "slytherin", "ravenclaw", "hufflepuff"];
+const houseMsgs = [
+  "Sua coragem e determina\xe7\xe3o s\xe3o dignas de Godric Gryffindor!",
+  "Sua ambi\xe7\xe3o e ast\xfacia s\xe3o dignas de Salazar Slytherin!",
+  "Sua sabedoria e intelig\xeancia s\xe3o dignas de Rowena Ravenclaw!",
+  "Sua lealdade e dedica\xe7\xe3o s\xe3o dignas de Helga Hufflepuff!"
+];
+
+let cur = 0, score = 0, pts = [0,0,0,0], locked = false;
+
+function startQuiz() {
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('quizScreen').classList.add('active');
+  cur = 0; score = 0; pts = [0,0,0,0];
+  showQ();
+}
+
+function showQ() {
+  locked = false;
+  const q = questions[cur];
+  const L = ['A','B','C','D'];
+
+  // progress
+  let pb = '';
+  for (let i = 0; i < questions.length; i++) {
+    let c = 'pip';
+    if (i < cur) c += ' done';
+    else if (i === cur) c += ' current';
+    pb += `<div class="${c}"></div>`;
+  }
+  document.getElementById('progressBar').innerHTML = pb;
+  document.getElementById('qLabel').textContent = `Pergunta ${cur + 1} de ${questions.length}`;
+  document.getElementById('qText').innerHTML = q.q;
+
+  let html = '';
+  q.opts.forEach((o, i) => {
+    html += `<button class="opt" id="o${i}" onclick="pick(${i})"><span class="letter">${L[i]}</span><span>${o}</span></button>`;
+  });
+  document.getElementById('opts').innerHTML = html;
+
+  const nb = document.getElementById('nextBtn');
+  nb.classList.remove('show');
+}
+
+function pick(i) {
+  if (locked) return;
+  locked = true;
+
+  const q = questions[cur];
+  const ok = i === q.correct;
+  if (ok) score++;
+
+  // house points
+  pts[q.house[i]]++;
+  pts[q.house[q.correct]]++;
+
+  for (let j = 0; j < 4; j++) {
+    const b = document.getElementById('o' + j);
+    b.classList.add('disabled');
+    if (j === q.correct) b.classList.add('correct');
+    else if (j === i && !ok) b.classList.add('wrong');
+  }
+
+  const nb = document.getElementById('nextBtn');
+  nb.textContent = cur < questions.length - 1 ? 'Pr\xf3xima Pergunta' : 'Ver Resultado';
+  nb.classList.add('show');
+}
+
+function nextQuestion() {
+  cur++;
+  if (cur < questions.length) showQ();
+  else showResult();
+}
+
+function showResult() {
+  document.getElementById('quizScreen').classList.remove('active');
+  const rs = document.getElementById('resultScreen');
+  rs.classList.add('active');
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreOf').textContent = `de ${questions.length}`;
+
+  // title based on score
+  const pct = score / questions.length;
+  let title;
+  if (pct >= 0.9) title = "Extraordin\xe1rio!";
+  else if (pct >= 0.7) title = "Excepcional!";
+  else if (pct >= 0.5) title = "Acept\xe1vel";
+  else if (pct >= 0.3) title = "Razo\xe1vel";
+  else title = "Desapontador...";
+
+  document.getElementById('resTitle').textContent = title;
+
+  // house
+  let best = 0;
+  for (let i = 1; i < 4; i++) if (pts[i] > pts[best]) best = i;
+
+  const hd = document.getElementById('resHouse');
+  hd.textContent = `${houseEmoji[best]} ${houseNames[best]} ${houseEmoji[best]}`;
+  hd.className = `house-badge house-reveal ${houseClass[best]}`;
+
+  document.getElementById('resText').innerHTML = houseMsgs[best] + `<br>Acertos: ${score}/${questions.length}`;
+
+  // confetti
+  launchConfetti(best);
+}
+
+function restartQuiz() {
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('startScreen').classList.add('active');
+}
+
+// Decorative stars
+(function createStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDuration = (2 + Math.random() * 4) + 's';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    s.style.width = s.style.height = (1 + Math.random() * 2) + 'px';
+    c.appendChild(s);
+  }
+})();
+
+// Particles
+(function createParticles() {
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (7 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    const sz = 2 + Math.random() * 3;
+    p.style.width = p.style.height = sz + 'px';
+    c.appendChild(p);
+  }
+})();
+
+// Confetti
+function launchConfetti(houseIdx) {
+  const colors = [
+    ['#740001','#d3a625','#ae0001','#e8c83a'],  // Gryffindor
+    ['#1a7e3b','#aaaaaa','#2a2a2a','#5cb85c'],   // Slytherin
+    ['#0e1a40','#529fe0','#c8a84e','#222f5b'],   // Ravenclaw
+    ['#e8c83a','#372e1b','#d4a017','#5a4a2a']    // Hufflepuff
+  ];
+  const cols = colors[houseIdx] || ['#f0c75e','#d4a24a','#a89060'];
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = cols[Math.floor(Math.random() * cols.length)];
+    piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+    piece.style.animationDelay = (Math.random() * 1.5) + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (5 + Math.random() * 8) + 'px';
+    piece.style.height = (5 + Math.random() * 8) + 'px';
+    container.appendChild(piece);
+  }
+
+  setTimeout(() => container.remove(), 5500);
+}
+</script>
+</body>
+</html>
